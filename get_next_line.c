@@ -6,7 +6,7 @@
 /*   By: kjullien <kjullien@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/11/21 18:47:05 by kjullien          #+#    #+#             */
-/*   Updated: 2024/11/21 20:23:22 by kjullien         ###   ########.fr       */
+/*   Updated: 2024/11/21 20:32:58 by kjullien         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,7 +19,34 @@ char	*get_next_line(int fd);
 void	ft_lstadd_back(t_list **lst, t_list *new);
 t_list	*ft_lstlast(t_list *lst);
 t_list	*ft_lstnew(char content);
+void	ft_lstclear(t_list **lst);
+void	ft_lstdelone(t_list *lst);
 
+void	ft_lstdelone(t_list *lst)
+{
+	if (!lst)
+		return ;
+	free(lst);
+	return ;
+}
+
+void	ft_lstclear(t_list **lst)
+{
+	t_list	*current;
+	t_list	*next;
+
+	if (!lst)
+		return ;
+	current = *lst;
+	while (current)
+	{
+		next = current->next;
+		ft_lstdelone(current);
+		current = next;
+	}
+	*lst = NULL;
+	return ;
+}
 t_list	*ft_lstnew(char chr)
 {
 	t_list	*r;
@@ -111,8 +138,9 @@ char	*get_next_line(int fd)
 		final_counter++;
 		if (final_counter == total_read_bytes)
 		{
-			final_string[total_read_bytes] = 0;
-			printf("im here, string: %s\n", final_string);
+			final_string[total_read_bytes] = '\0';
+			printf("string: '%s'\n", final_string);
+			ft_lstclear(&lst);
 			return (final_string);
 		}
 	}
