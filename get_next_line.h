@@ -6,16 +6,23 @@
 /*   By: kjullien <kjullien@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/11/21 18:47:07 by kjullien          #+#    #+#             */
-/*   Updated: 2024/11/21 20:08:52 by kjullien         ###   ########.fr       */
+/*   Updated: 2024/11/26 15:28:47 by kjullien         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef GET_NEXT_LINE_H
 # define GET_NEXT_LINE_H
 
+# include <stdio.h>
+
+# ifndef BUFFER_SIZE
+#  define BUFFER_SIZE 1024
+# endif
+
 typedef struct s_list
 {
-	char			chr;
+	char			*string;
+	size_t			bytes_read;
 	struct s_list	*next;
 }					t_list;
 
