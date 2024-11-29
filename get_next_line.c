@@ -6,7 +6,7 @@
 /*   By: kjullien <kjullien@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/11/21 18:47:05 by kjullien          #+#    #+#             */
-/*   Updated: 2024/11/21 20:32:58 by kjullien         ###   ########.fr       */
+/*   Updated: 2024/11/29 08:27:32 by kjullien         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,17 +15,20 @@
 #include <stdlib.h>
 #include <unistd.h>
 
-char	*get_next_line(int fd);
-void	ft_lstadd_back(t_list **lst, t_list *new);
-t_list	*ft_lstlast(t_list *lst);
-t_list	*ft_lstnew(char content);
-void	ft_lstclear(t_list **lst);
-void	ft_lstdelone(t_list *lst);
+static ssize_t	g_bytes = 0;
+
+char			*get_next_line(int fd);
+void			ft_lstadd_back(t_list **lst, t_list *new);
+t_list			*ft_lstlast(t_list *lst);
+t_list			*ft_lstnew(char *string, size_t bytes_read);
+void			ft_lstclear(t_list **lst);
+void			ft_lstdelone(t_list *lst);
 
 void	ft_lstdelone(t_list *lst)
 {
 	if (!lst)
 		return ;
+	free(lst->string);
 	free(lst);
 	return ;
 }
@@ -47,14 +50,15 @@ void	ft_lstclear(t_list **lst)
 	*lst = NULL;
 	return ;
 }
-t_list	*ft_lstnew(char chr)
+t_list	*ft_lstnew(char *string, size_t bytes_read)
 {
 	t_list	*r;
 
 	r = malloc(sizeof(t_list));
 	if (!r)
 		return (NULL);
-	r->chr = chr;
+	r->string = string;
+	r->bytes_read = bytes_read;
 	r->next = NULL;
 	return (r);
 }
@@ -84,23 +88,30 @@ void	ft_lstadd_back(t_list **lst, t_list *new)
 	return ;
 }
 
-char	*get_next_line(int fd)
+char	*get_next_line_a(int fd, size_t start_count)
 {
-	char *buffer;
-	size_t total_read_bytes;
-	int read_bytes;
-	char *final_string;
-	size_t final_counter;
-	t_list *lst;
-	t_list *new;
+	char	*buffer;
+	size_t	total_read_bytes;
+	ssize_t	read_bytes;
+	char	*final_string;
+	size_t	final_counter;
+	t_list	*lst;
+	t_list	*new;
+	ssize_t	j;
+	int		has_found_newline;
+	ssize_t	bytes_until_newline;
 
+	(void)start_count;
 	total_read_bytes = 0;
-	while (1)
+	has_found_newline = -1;
+	bytes_until_newline = 0;
+	lst = NULL;
+	while (has_found_newline == -1)
 	{
 		buffer = malloc(BUFFER_SIZE * sizeof(char));
 		read_bytes = read(fd, buffer, BUFFER_SIZE);
 		total_read_bytes += read_bytes;
-		printf("read_bytes: %i, value: %c\n", read_bytes, buffer[0]);
+		printf("read_bytes: %zu, value: %s\n", read_bytes, buffer);
 		if (read_bytes == 0)
 		{
 			if (buffer)
@@ -115,34 +126,44 @@ char	*get_next_line(int fd)
 		}
 		else
 		{
-			new = ft_lstnew(buffer[0]);
+			new = ft_lstnew(buffer, read_bytes);
 			ft_lstadd_back(&lst, new);
-
-			if (buffer[0] == '\n')
+			j = 0;
+			while (j < read_bytes)
 			{
-				break ;
-				if (buffer)
-					free(buffer);
+				printf("j: %zu\n", j);
+				if (buffer[j] == '\n')
+				{
+					has_found_newline = j;
+					break ;
+				}
+				bytes_until_newline++;
+				j++;
 			}
+			// free(buffer);
 		}
 	}
-
 	final_counter = 0;
-	while (lst)
+	final_string = malloc((bytes_until_newline + 2) * sizeof(char));
+	j = 0;
+	while (lst && j < bytes_until_newline)
 	{
-		final_string = malloc((total_read_bytes + 1) * sizeof(char));
-		final_string[final_counter] = lst->chr;
-		lst = lst->next;
-		printf("counter: %zu, content: %c, total: %zu\n", final_counter,
-			final_string[final_counter], total_read_bytes);
-		final_counter++;
-		if (final_counter == total_read_bytes)
+		while (j < bytes_until_newline && lst->string[j])
 		{
-			final_string[total_read_bytes] = '\0';
-			printf("string: '%s'\n", final_string);
-			ft_lstclear(&lst);
-			return (final_string);
+			final_string[j] = lst->string[j];
+			j++;
 		}
+		lst = lst->next;
+		g_bytes = bytes_until_newline;
 	}
-	return (NULL);
+	final_string[j++] = '\n';
+	final_string[j++] = '\0';
+	(void)total_read_bytes;
+	(void)final_counter;
+	return (final_string);
+}
+
+char	*get_next_line(int fd)
+{
+	return (get_next_line_a(fd, 0));
 }
