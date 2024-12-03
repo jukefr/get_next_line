@@ -108,6 +108,7 @@ char	*get_next_line(int fd)
 	return (ln);
 }
 
+
 #include <fcntl.h>
 #include <stdio.h>
 
@@ -118,7 +119,7 @@ int	main(int argc, char *argv[])
 
 	(void)argc;
 	(void)argv;
-	fd = open("tests/bee-movie.txt", O_RDONLY);
+	fd = open(argv[1], O_RDONLY);
 	while (1)
 	{
 		result = get_next_line(fd);
@@ -129,3 +130,4 @@ int	main(int argc, char *argv[])
 	}
 	close(fd);
 }
+
