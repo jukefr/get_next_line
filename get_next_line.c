@@ -15,58 +15,102 @@
 #include <stdlib.h>
 #include <unistd.h>
 
+void	*clean(void *ptr1, void *ptr2)
+{
+	free(ptr1);
+	free(ptr2);
+	return (NULL);
+}
+
+char	*logic(char **str, int fd)
+{
+	char	*buf;
+	ssize_t	byt;
+	char	*fnd;
+	char	*tmp;
+
+	buf = NULL;
+	fnd = ft_strchr(*str, '\n');
+	while (!fnd)
+	{
+		buf = malloc((BUFFER_SIZE + 1) * sizeof(char));
+		if (!buf)
+			return (NULL);
+		byt = read(fd, buf, BUFFER_SIZE);
+		if (byt == -1)
+			return (clean(buf, NULL));
+		if (byt == 0)
+			break ;
+		buf[byt] = '\0';
+		tmp = *str;
+		*str = ft_strjoin(*str, buf);
+		clean(tmp, buf);
+		if (!str)
+			return (NULL);
+		fnd = ft_strchr(*str, '\n');
+	}
+	return (*str);
+}
+
+char	*logic2(char **fnd, char **str, char **ln)
+{
+	char	*tmp;
+
+	if (*fnd)
+	{
+		*ln = ft_substr(*str, 0, *fnd - *str + 1);
+		tmp = *str;
+		*str = ft_strdup(*fnd + 1);
+		free(tmp);
+	}
+	else
+	{
+		*ln = ft_strdup(*str);
+		free(*str);
+		*str = NULL;
+	}
+	return (*ln);
+}
+
 char	*get_next_line(int fd)
 {
-	char		*buf;
-	ssize_t		bytes_read;
-	static char	*string;
-	char		*found_char;
-	char		*found;
-	char		*str_ptr;
+	static char	*str;
+	char		*fnd;
+	char		*ln;
 
 	if (fd < 0 || BUFFER_SIZE <= 0)
-		return (0);
-	if (!string)
+		return (NULL);
+	if (!str)
 	{
-		string = malloc(1 * sizeof(char));
-		if (!string)
+		str = malloc(1 * sizeof(char));
+		if (!str)
 			return (NULL);
-		*string = 0;
+		*str = '\0';
 	}
-	if (!ft_strchr(string, '\n'))
+	str = logic(&str, fd);
+	if (!str)
+		return (NULL);
+	fnd = ft_strchr(str, '\n');
+	ln = NULL;
+	logic2(&fnd, &str, &ln);
+	return (ln);
+}
+
+#include <fcntl.h>
+#include <stdio.h>
+
+int	main(void)
+{
+	int		fd;
+	char	*result;
+
+	fd = open("testing.txt", O_RDONLY);
+	while (1)
 	{
-		while (1)
-		{
-			buf = malloc((BUFFER_SIZE + 1) * sizeof(char));
-			if (!buf)
-				return (NULL);
-			bytes_read = read(fd, buf, BUFFER_SIZE);
-			if (bytes_read == -1)
-			{
-				free(string);
-				free(buf);
-				return (NULL);
-			}
-			if (bytes_read == 0)
-			{
-				free(buf);
-				free(string);
-				return (0);
-			}
-			buf[bytes_read] = 0;
-			str_ptr = string;
-			string = ft_strjoin(string, buf);
-			free(str_ptr);
-			free(buf);
-			if (ft_strchr(string, '\n'))
-				break ;
-		}
+		result = get_next_line(fd);
+		printf("%s", result);
+		if (result == NULL)
+			break ;
+		free(result);
 	}
-	found_char = ft_strchr(string, '\n');
-	found = ft_substr(string, 0, found_char - string + 1);
-	str_ptr = string;
-	string = ft_substr(string, found_char - string + 1, ft_strlen(string)
-			- (found_char - string + 1));
-	free(str_ptr);
-	return (found);
 }

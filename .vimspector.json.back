@@ -1,0 +1,22 @@
+{
+"configurations": {
+   "Launch": {
+     "adapter": "vscode-cpptools",
+     "filetypes": ["c", "cpp"],
+     "breakpoints": {
+  	    "exception": {
+        "all": "N"
+  	    }
+     },
+     "configuration": {
+       "request": "launch",
+       "program": "${workspaceFolder}/tests/get_next_line.out",
+       "args": [],
+       "cwd": "${workspaceFolder}",
+       "MIMode": "gdb",
+       "externalConsole": true
+     }
+   }
+ }
+	
+}

@@ -36,6 +36,8 @@ size_t	ft_strlen(const char *s)
 {
 	size_t	counter;
 
+	if (!s)
+		return (0);
 	counter = 0;
 	while (s[counter])
 	{
@@ -94,4 +96,23 @@ char	*ft_substr(char const *s, unsigned int start, size_t len)
 	}
 	*(r + counter) = '\0';
 	return (r);
+}
+
+char	*ft_strdup(const char *s)
+{
+	char	*result;
+	size_t	s_size;
+	size_t	counter;
+
+	s_size = ft_strlen(s);
+	result = malloc((s_size + 1) * sizeof(char));
+	if (!result)
+		return (NULL);
+	counter = 0;
+	while (counter < s_size + 1)
+	{
+		*(char *)(result + counter) = *(char *)(s + counter);
+		counter++;
+	}
+	return (result);
 }
