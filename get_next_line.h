@@ -22,7 +22,7 @@
 typedef struct s_list
 {
 	char			*string;
-	size_t			bytes_read;
+	ssize_t			bytes_read;
 	struct s_list	*next;
 }					t_list;
 
