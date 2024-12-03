@@ -35,6 +35,8 @@ int	string_until_newline(char **str, int fd)
 	char	*fnd;
 	char	*tmp;
 
+	buf = NULL;
+	byt = ft_strlen(*str);
 	fnd = ft_strchr(*str, '\n');
 	while (!fnd)
 	{
@@ -85,6 +87,7 @@ char	*get_next_line(int fd)
 	int			byt;
 	void		*ptr;
 
+	byt = 0;
 	if (fd < 0 || BUFFER_SIZE <= 0)
 		return (NULL);
 	if (!str)
@@ -105,7 +108,6 @@ char	*get_next_line(int fd)
 	return (ln);
 }
 
-
 #include <fcntl.h>
 #include <stdio.h>
 
@@ -115,7 +117,8 @@ int	main(int argc, char *argv[])
 	char	*result;
 
 	(void)argc;
-	fd = open(argv[1], O_RDONLY);
+	(void)argv;
+	fd = open("tests/bee-movie.txt", O_RDONLY);
 	while (1)
 	{
 		result = get_next_line(fd);
@@ -126,4 +129,3 @@ int	main(int argc, char *argv[])
 	}
 	close(fd);
 }
-
