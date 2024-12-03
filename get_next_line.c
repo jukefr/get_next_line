@@ -11,11 +11,17 @@
 /* ************************************************************************** */
 
 #include "get_next_line.h"
-#include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
 
-int	multi_free(void *ptr1, void *ptr2)
+void	*ptr_multi_free(void *ptr1, void *ptr2)
+{
+	free(ptr1);
+	free(ptr2);
+	return (NULL);
+}
+
+int	int_multi_free(void *ptr1, void *ptr2)
 {
 	free(ptr1);
 	free(ptr2);
@@ -29,7 +35,6 @@ int	string_until_newline(char **str, int fd)
 	char	*fnd;
 	char	*tmp;
 
-	buf = NULL;
 	fnd = ft_strchr(*str, '\n');
 	while (!fnd)
 	{
@@ -38,18 +43,13 @@ int	string_until_newline(char **str, int fd)
 			return (0);
 		byt = read(fd, buf, BUFFER_SIZE);
 		if (byt == -1)
-			return (multi_free(buf, NULL));
+			return (int_multi_free(buf, NULL));
 		if (byt == 0)
-		{
-			free(buf);
-			break ;
-		}
+			return (int_multi_free(buf, NULL));
 		buf[byt] = '\0';
 		tmp = *str;
 		*str = ft_strjoin(*str, buf);
-		multi_free(tmp, buf);
-		if (!str)
-			return (0);
+		int_multi_free(tmp, buf);
 		fnd = ft_strchr(*str, '\n');
 	}
 	return (byt);
@@ -83,6 +83,7 @@ char	*get_next_line(int fd)
 	char		*fnd;
 	char		*ln;
 	int			byt;
+	void		*ptr;
 
 	if (fd < 0 || BUFFER_SIZE <= 0)
 		return (NULL);
@@ -94,19 +95,13 @@ char	*get_next_line(int fd)
 		*str = '\0';
 	}
 	byt = string_until_newline(&str, fd);
-	if (!str || !byt)
-	{
-		free(str);
-		return (NULL);
-	}
+	if (!byt)
+		return (ptr_multi_free(str, NULL));
 	fnd = ft_strchr(str, '\n');
 	ln = NULL;
-	extract_single_line(&fnd, &str, &ln);
-	if (!fnd && *str == 0)
-	{
-		free(str);
-		return (NULL);
-	}
+	ptr = extract_single_line(&fnd, &str, &ln);
+	if (!ptr || (!fnd && *str == 0))
+		return (ptr_multi_free(str, NULL));
 	return (ln);
 }
 
@@ -114,12 +109,13 @@ char	*get_next_line(int fd)
 #include <fcntl.h>
 #include <stdio.h>
 
-int	main(void)
+int	main(int argc, char *argv[])
 {
 	int		fd;
 	char	*result;
 
-	fd = open("testing.txt", O_RDONLY);
+	(void)argc;
+	fd = open(argv[1], O_RDONLY);
 	while (1)
 	{
 		result = get_next_line(fd);
@@ -128,5 +124,6 @@ int	main(void)
 		printf("%s", result);
 		free(result);
 	}
+	close(fd);
 }
 
