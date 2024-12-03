@@ -16,6 +16,8 @@ char	*ft_strchr(const char *s, int c)
 {
 	size_t	counter;
 
+	if (s == NULL)
+		return (NULL);
 	counter = 0;
 	while (s[counter])
 	{
