@@ -15,14 +15,14 @@
 #include <stdlib.h>
 #include <unistd.h>
 
-void	*clean(void *ptr1, void *ptr2)
+int	multi_free(void *ptr1, void *ptr2)
 {
 	free(ptr1);
 	free(ptr2);
-	return (NULL);
+	return (0);
 }
 
-char	*logic(char **str, int fd)
+int	string_until_newline(char **str, int fd)
 {
 	char	*buf;
 	ssize_t	byt;
@@ -35,30 +35,35 @@ char	*logic(char **str, int fd)
 	{
 		buf = malloc((BUFFER_SIZE + 1) * sizeof(char));
 		if (!buf)
-			return (NULL);
+			return (0);
 		byt = read(fd, buf, BUFFER_SIZE);
 		if (byt == -1)
-			return (clean(buf, NULL));
+			return (multi_free(buf, NULL));
 		if (byt == 0)
+		{
+			free(buf);
 			break ;
+		}
 		buf[byt] = '\0';
 		tmp = *str;
 		*str = ft_strjoin(*str, buf);
-		clean(tmp, buf);
+		multi_free(tmp, buf);
 		if (!str)
-			return (NULL);
+			return (0);
 		fnd = ft_strchr(*str, '\n');
 	}
-	return (*str);
+	return (byt);
 }
 
-char	*logic2(char **fnd, char **str, char **ln)
+char	*extract_single_line(char **fnd, char **str, char **ln)
 {
 	char	*tmp;
 
 	if (*fnd)
 	{
 		*ln = ft_substr(*str, 0, *fnd - *str + 1);
+		if (!*ln)
+			return (NULL);
 		tmp = *str;
 		*str = ft_strdup(*fnd + 1);
 		free(tmp);
@@ -77,6 +82,7 @@ char	*get_next_line(int fd)
 	static char	*str;
 	char		*fnd;
 	char		*ln;
+	int			byt;
 
 	if (fd < 0 || BUFFER_SIZE <= 0)
 		return (NULL);
@@ -87,14 +93,23 @@ char	*get_next_line(int fd)
 			return (NULL);
 		*str = '\0';
 	}
-	str = logic(&str, fd);
-	if (!str)
+	byt = string_until_newline(&str, fd);
+	if (!str || !byt)
+	{
+		free(str);
 		return (NULL);
+	}
 	fnd = ft_strchr(str, '\n');
 	ln = NULL;
-	logic2(&fnd, &str, &ln);
+	extract_single_line(&fnd, &str, &ln);
+	if (!fnd && *str == 0)
+	{
+		free(str);
+		return (NULL);
+	}
 	return (ln);
 }
+
 
 #include <fcntl.h>
 #include <stdio.h>
@@ -108,9 +123,10 @@ int	main(void)
 	while (1)
 	{
 		result = get_next_line(fd);
-		printf("%s", result);
 		if (result == NULL)
 			break ;
+		printf("%s", result);
 		free(result);
 	}
 }
+
