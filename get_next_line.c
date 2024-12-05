@@ -114,12 +114,35 @@ char	*get_next_line(int fd)
 		*str = '\0';
 	}
 	byt = string_until_newline(&str, fd);
-	if (!byt)
+	if (!byt && (!str || !*str))
 		return (ptr_multi_free((void **)&str, NULL));
 	fnd = ft_strchr(str, '\n');
 	ln = NULL;
 	ptr = extract_single_line(&fnd, &str, &ln);
-	if (!ptr || (!fnd && *str == 0))
+	if (!ptr || (!fnd && str && *str == 0))
 		return (ptr_multi_free((void **)str, NULL));
 	return (ln);
 }
+/*
+#include <fcntl.h>
+#include <stdio.h>
+
+int	main(int argc, char *argv[])
+{
+	int		fd;
+	char	*result;
+
+	(void)argc;
+	(void)argv;
+	fd = open("tests/files/41_no_nl", O_RDONLY);
+	while (1)
+	{
+		result = get_next_line(fd);
+		if (result == NULL)
+			break ;
+		printf("%s", result);
+		free(result);
+	}
+	close(fd);
+}
+*/
