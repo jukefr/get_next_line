@@ -51,7 +51,6 @@ int	string_until_newline(char **str, int fd)
 	char	*fnd;
 	char	*tmp;
 
-	buf = NULL;
 	byt = ft_strlen(*str);
 	fnd = ft_strchr(*str, '\n');
 	while (!fnd)
@@ -118,7 +117,6 @@ char	*get_next_line(int fd)
 	if (!byt && (!str || !*str))
 		return (ptr_multi_free((void **)&str, NULL));
 	fnd = ft_strchr(str, '\n');
-	ln = NULL;
 	ptr = extract_single_line(&fnd, &str, &ln);
 	if (!ptr || (!fnd && str && *str == 0))
 		return (ptr_multi_free((void **)str, NULL));
