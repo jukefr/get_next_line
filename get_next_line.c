@@ -6,7 +6,7 @@
 /*   By: kjullien <kjullien@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/11/21 18:47:05 by kjullien          #+#    #+#             */
-/*   Updated: 2024/12/03 04:23:49 by kjullien         ###   ########.fr       */
+/*   Updated: 2024/12/05 21:17:00 by kjullien         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,7 +14,7 @@
 #include <stdlib.h>
 #include <unistd.h>
 
-void	*ptr_multi_free(void **ptr1, void **ptr2)
+static void	*ptr_multi_free(void **ptr1, void **ptr2)
 {
 	if (ptr1 && *ptr1)
 	{
@@ -29,7 +29,7 @@ void	*ptr_multi_free(void **ptr1, void **ptr2)
 	return (NULL);
 }
 
-int	int_multi_free(void **ptr1, void **ptr2, int return_value)
+static int	int_multi_free(void **ptr1, void **ptr2, int return_value)
 {
 	if (ptr1 && *ptr1)
 	{
@@ -44,7 +44,7 @@ int	int_multi_free(void **ptr1, void **ptr2, int return_value)
 	return (return_value);
 }
 
-int	string_until_newline(char **str, int fd)
+static int	string_until_newline(char **str, int fd)
 {
 	char	*buf;
 	ssize_t	byt;
@@ -72,7 +72,7 @@ int	string_until_newline(char **str, int fd)
 	return (byt);
 }
 
-char	*extract_single_line(char **fnd, char **str, char **ln)
+static char	*extract_single_line(char **fnd, char **str, char **ln)
 {
 	char	*tmp;
 
