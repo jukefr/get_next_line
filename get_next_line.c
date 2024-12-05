@@ -14,17 +14,33 @@
 #include <stdlib.h>
 #include <unistd.h>
 
-void	*ptr_multi_free(void *ptr1, void *ptr2)
+void	*ptr_multi_free(void **ptr1, void **ptr2)
 {
-	free(ptr1);
-	free(ptr2);
+	if (ptr1 && *ptr1)
+	{
+		free(*ptr1);
+		*ptr1 = NULL;
+	}
+	if (ptr2 && *ptr2)
+	{
+		free(*ptr2);
+		*ptr2 = NULL;
+	}
 	return (NULL);
 }
 
-int	int_multi_free(void *ptr1, void *ptr2)
+int	int_multi_free(void **ptr1, void **ptr2)
 {
-	free(ptr1);
-	free(ptr2);
+	if (ptr1 && *ptr1)
+	{
+		free(*ptr1);
+		*ptr1 = NULL;
+	}
+	if (ptr2 && *ptr2)
+	{
+		free(*ptr2);
+		*ptr2 = NULL;
+	}
 	return (0);
 }
 
@@ -45,13 +61,13 @@ int	string_until_newline(char **str, int fd)
 			return (0);
 		byt = read(fd, buf, BUFFER_SIZE);
 		if (byt == -1)
-			return (int_multi_free(buf, NULL));
+			return (int_multi_free((void **)&buf, NULL));
 		if (byt == 0)
-			return (int_multi_free(buf, NULL));
+			return (int_multi_free((void **)&buf, NULL));
 		buf[byt] = '\0';
 		tmp = *str;
 		*str = ft_strjoin(*str, buf);
-		int_multi_free(tmp, buf);
+		int_multi_free((void **)&tmp, (void **)&buf);
 		fnd = ft_strchr(*str, '\n');
 	}
 	return (byt);
@@ -99,35 +115,11 @@ char	*get_next_line(int fd)
 	}
 	byt = string_until_newline(&str, fd);
 	if (!byt)
-		return (ptr_multi_free(str, NULL));
+		return (ptr_multi_free((void **)&str, NULL));
 	fnd = ft_strchr(str, '\n');
 	ln = NULL;
 	ptr = extract_single_line(&fnd, &str, &ln);
 	if (!ptr || (!fnd && *str == 0))
-		return (ptr_multi_free(str, NULL));
+		return (ptr_multi_free((void **)str, NULL));
 	return (ln);
 }
-
-
-#include <fcntl.h>
-#include <stdio.h>
-
-int	main(int argc, char *argv[])
-{
-	int		fd;
-	char	*result;
-
-	(void)argc;
-	(void)argv;
-	fd = open(argv[1], O_RDONLY);
-	while (1)
-	{
-		result = get_next_line(fd);
-		if (result == NULL)
-			break ;
-		printf("%s", result);
-		free(result);
-	}
-	close(fd);
-}
-
