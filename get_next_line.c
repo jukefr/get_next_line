@@ -29,7 +29,7 @@ void	*ptr_multi_free(void **ptr1, void **ptr2)
 	return (NULL);
 }
 
-int	int_multi_free(void **ptr1, void **ptr2)
+int	int_multi_free(void **ptr1, void **ptr2, int return_value)
 {
 	if (ptr1 && *ptr1)
 	{
@@ -41,7 +41,7 @@ int	int_multi_free(void **ptr1, void **ptr2)
 		free(*ptr2);
 		*ptr2 = NULL;
 	}
-	return (0);
+	return (return_value);
 }
 
 int	string_until_newline(char **str, int fd)
@@ -61,13 +61,13 @@ int	string_until_newline(char **str, int fd)
 			return (0);
 		byt = read(fd, buf, BUFFER_SIZE);
 		if (byt == -1)
-			return (int_multi_free((void **)&buf, NULL));
+			return (int_multi_free((void **)&buf, NULL, -1));
 		if (byt == 0)
-			return (int_multi_free((void **)&buf, NULL));
+			return (int_multi_free((void **)&buf, NULL, 0));
 		buf[byt] = '\0';
 		tmp = *str;
 		*str = ft_strjoin(*str, buf);
-		int_multi_free((void **)&tmp, (void **)&buf);
+		int_multi_free((void **)&tmp, (void **)&buf, 0);
 		fnd = ft_strchr(*str, '\n');
 	}
 	return (byt);
@@ -103,7 +103,6 @@ char	*get_next_line(int fd)
 	int			byt;
 	void		*ptr;
 
-	byt = 0;
 	if (fd < 0 || BUFFER_SIZE <= 0)
 		return (NULL);
 	if (!str)
@@ -114,6 +113,8 @@ char	*get_next_line(int fd)
 		*str = '\0';
 	}
 	byt = string_until_newline(&str, fd);
+	if (byt == -1)
+		return (ptr_multi_free((void **)&str, NULL));
 	if (!byt && (!str || !*str))
 		return (ptr_multi_free((void **)&str, NULL));
 	fnd = ft_strchr(str, '\n');
